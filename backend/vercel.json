@@ -6,5 +6,8 @@
     ],
     "routes":[
         {"src":"/(.*)", "dest":"/server.js"}
+    ],
+    "crons":[
+        {"path":"/api/v2/product/get-all-products", "schedule":"0 6 * * *"}
     ]
 }
