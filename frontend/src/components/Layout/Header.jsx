@@ -42,7 +42,7 @@ const Header = ({ activeHeading }) => {
     const filteredProducts =
       allProducts &&
       allProducts.filter((product) =>
-        product.name.toLowerCase().includes(term.toLowerCase())
+        product.name.toLowerCase().includes(term.toLowerCase()),
       );
     setSearchData(filteredProducts);
   };
@@ -51,111 +51,117 @@ const Header = ({ activeHeading }) => {
 
   return (
     <>
-      <div
-        className={`${styles.section} w-full bg-white shadow sticky top-0 left-0 z-20 py-2 flex items-center justify-between`}
-      >
-        {/* Left: logo */}
-        <div className="flex items-center flex-shrink-0">
-          <Link to="/">
-            <Logo className="h-10 800px:h-12 1100px:h-14 w-auto" />
-          </Link>
-        </div>
-
-        {/* Center: search (collapses on small screens) */}
-        <div className="flex-1 mx-6 hidden 800px:flex justify-center">
-          <div className="w-[60%] max-w-2xl relative">
-            <input
-              type="text"
-              placeholder="Search Product..."
-              value={searchTerm}
-              onChange={handleSearchChange}
-              className="h-10 w-full px-3 border border-gray-200 rounded-md shadow-sm"
-            />
-            <AiOutlineSearch
-              size={20}
-              className="absolute right-3 top-2.5 text-green-600 cursor-pointer"
-            />
-            {searchData && searchData.length !== 0 ? (
-              <div className=" absolute left-0 right-0 mt-2 bg-white shadow p-2 z-30 rounded">
-                {searchData.map((i, index) => (
-                  <Link to={`/products/${i._id}`} key={index}>
-                    <div className="w-full flex items-center gap-3 py-2 px-2 hover:bg-gray-50 rounded">
-                      <img
-                        src={i.images[0].url}
-                        alt=""
-                        className="w-10 h-10 object-cover rounded"
-                      />
-                      <h1 className="text-sm truncate">{i.name}</h1>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
-
-        {/* Right: nav (desktop) + icons */}
-        <div className="flex items-center gap-4 flex-shrink-0">
-          <div className="hidden 800px:flex">
-            <Navbar active={activeHeading} />
+      {/* full-width bar; contents use the same centered width as the page */}
+      <div className="w-full bg-white shadow sticky top-0 left-0 z-20">
+        <div
+          className={`${styles.section} py-2 flex items-center justify-between`}
+        >
+          {/* Left: logo */}
+          <div className="flex items-center flex-shrink-0">
+            <Link to="/">
+              <Logo className="h-10 800px:h-12 1100px:h-14 w-auto" />
+            </Link>
           </div>
 
-          <div className="flex items-center gap-4">
-            <button
-              className="relative p-1"
-              onClick={() => setOpenWishlist(true)}
-            >
-              <AiOutlineHeart size={25} />
-              <span className=" absolute -right-0 -top-0 rounded-full bg-green-500 w-4 h-4 text-white text-[10px] flex items-center justify-center">
-                {wishlist?.length}
-              </span>
-            </button>
+          {/* Center: search (collapses on small screens) */}
+          <div className="flex-1 mx-6 hidden 800px:flex justify-center">
+            <div className="w-[60%] max-w-2xl relative">
+              <input
+                type="text"
+                placeholder="Search Product..."
+                value={searchTerm}
+                onChange={handleSearchChange}
+                className="h-10 w-full px-3 border border-gray-200 rounded-md shadow-sm"
+              />
+              <AiOutlineSearch
+                size={20}
+                className="absolute right-3 top-2.5 text-green-600 cursor-pointer"
+              />
+              {searchData && searchData.length !== 0 ? (
+                <div className=" absolute left-0 right-0 mt-2 bg-white shadow p-2 z-30 rounded">
+                  {searchData.map((i, index) => (
+                    <Link to={`/products/${i._id}`} key={index}>
+                      <div className="w-full flex items-center gap-3 py-2 px-2 hover:bg-gray-50 rounded">
+                        <img
+                          src={i.images[0].url}
+                          alt=""
+                          className="w-10 h-10 object-cover rounded"
+                        />
+                        <h1 className="text-sm truncate">{i.name}</h1>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </div>
 
-            <button className="relative p-1" onClick={() => setOpenCart(true)}>
-              <AiOutlineShoppingCart size={25} />
-              <span className=" absolute -right-0 -top-0 rounded-full bg-green-500 w-4 h-4 text-white text-[10px] flex items-center justify-center">
-                {cart?.length}
-              </span>
-            </button>
-            {/* cart popup */}
-            {openCart ? <Cart setOpenCart={setOpenCart} /> : null}
-            {/* wishlist popup */}
-            {openWishlist ? (
-              <Wishlist setOpenWishlist={setOpenWishlist} />
-            ) : null}
-            <div className="flex items-center mr-2">
-              {isAuthenticated ? (
-                <Link to="/profile">
-                  <img
-                    src={user?.avatar?.url}
-                    alt=""
-                    className="w-8 h-8 rounded-full border border-gray-100"
-                  />
-                </Link>
-              ) : (
-                <Link to="/login">
-                  <CgProfile size={20} />
-                </Link>
-              )}
+          {/* Right: nav (desktop) + icons */}
+          <div className="flex items-center gap-4 flex-shrink-0">
+            <div className="hidden 800px:flex">
+              <Navbar active={activeHeading} />
             </div>
 
-            <Link
-              to={`${isSeller ? "/dashboard" : "/shop-create"}`}
-              className="hidden 800px:inline-flex mr-6 py-2"
-            >
-              <span
-                className={`bg-green-500 !rounded-[4px] py-2 px-4 text-white`}
+            <div className="flex items-center gap-4">
+              <button
+                className="relative p-1"
+                onClick={() => setOpenWishlist(true)}
               >
-                {isSeller ? "Dashboard" : "Become Seller"}
-              </span>
-            </Link>
+                <AiOutlineHeart size={25} />
+                <span className=" absolute -right-0 -top-0 rounded-full bg-green-500 w-4 h-4 text-white text-[10px] flex items-center justify-center">
+                  {wishlist?.length}
+                </span>
+              </button>
 
-            <div className="800px:hidden">
-              <BiMenuAltRight
-                size={28}
-                onClick={() => setOpen(true)}
-                className="cursor-pointer"
-              />
+              <button
+                className="relative p-1"
+                onClick={() => setOpenCart(true)}
+              >
+                <AiOutlineShoppingCart size={25} />
+                <span className=" absolute -right-0 -top-0 rounded-full bg-green-500 w-4 h-4 text-white text-[10px] flex items-center justify-center">
+                  {cart?.length}
+                </span>
+              </button>
+              {/* cart popup */}
+              {openCart ? <Cart setOpenCart={setOpenCart} /> : null}
+              {/* wishlist popup */}
+              {openWishlist ? (
+                <Wishlist setOpenWishlist={setOpenWishlist} />
+              ) : null}
+              <div className="flex items-center mr-2">
+                {isAuthenticated ? (
+                  <Link to="/profile">
+                    <img
+                      src={user?.avatar?.url}
+                      alt=""
+                      className="w-8 h-8 rounded-full border border-gray-100"
+                    />
+                  </Link>
+                ) : (
+                  <Link to="/login">
+                    <CgProfile size={20} />
+                  </Link>
+                )}
+              </div>
+
+              <Link
+                to={`${isSeller ? "/dashboard" : "/shop-create"}`}
+                className="hidden 800px:inline-flex py-2"
+              >
+                <span
+                  className={`bg-green-500 !rounded-[4px] py-2 px-4 text-white`}
+                >
+                  {isSeller ? "Dashboard" : "Become Seller"}
+                </span>
+              </Link>
+
+              <div className="800px:hidden">
+                <BiMenuAltRight
+                  size={28}
+                  onClick={() => setOpen(true)}
+                  className="cursor-pointer"
+                />
+              </div>
             </div>
           </div>
         </div>
