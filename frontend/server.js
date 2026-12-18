@@ -1,6 +1,8 @@
-// local setup
-// export const server = "http://localhost:3000/api/v2";
-// export const backend_url = "http://localhost:3000";
+// Backend URL comes from VITE_BACKEND_URL (set it in frontend/.env.local for local dev,
+// e.g. VITE_BACKEND_URL=http://localhost:3000). Falls back to the production backend.
+const backend = (
+  import.meta.env.VITE_BACKEND_URL || "https://multivendor-shop-mesh.vercel.app"
+).replace(/\/+$/, "");
 
-export const server = "https://multivendor-shop-mesh.vercel.app/api/v2";
-export const backend_url = "https://multivendor-shop-mesh.vercel.app/";
+export const server = `${backend}/api/v2`;
+export const backend_url = `${backend}/`;

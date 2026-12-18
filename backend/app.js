@@ -1,3 +1,10 @@
+//config
+if (process.env.NODE_ENV !== "PRODUCTION") {
+  require("dotenv").config({
+    path: "config/.env",
+  });
+}
+
 const express = require("express");
 const ErrorHandler = require("./middlware/error.js");
 const app = express();
@@ -9,7 +16,11 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "https://shop-mesh.vercel.app",
+    // production frontend, plus CLIENT_URL (comma-separated, e.g. http://localhost:5173) for local dev
+    origin: [
+      "https://shop-mesh.vercel.app",
+      ...(process.env.CLIENT_URL || "").split(",").map((o) => o.trim()),
+    ].filter(Boolean),
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   })
@@ -26,12 +37,6 @@ app.get("/api/test", (req, res) => {
   });
 });
 
-//config
-if (process.env.NODE_ENV !== "PRODUCTION") {
-  require("dotenv").config({
-    path: "config/.env",
-  });
-}
 
 // import routes
 const user = require("./controllers/user.js");
