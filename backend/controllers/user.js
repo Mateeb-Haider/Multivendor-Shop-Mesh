@@ -8,7 +8,8 @@ const fs = require("fs");
 const sendMail = require("../utils/sendMail.js");
 const catchAsyncErrors = require("../middlware/catchAsyncErrors.js");
 const sendToken = require("../utils/jwtToken.js");
-const { isAuthenticated } = require("../middlware/auth.js");
+const { clearCookieOptions } = require("../utils/cookieOptions.js");
+const { isAuthenticated, sameId } = require("../middlware/auth.js");
 const {
   createActivationToken,
   readActivationToken,
@@ -139,10 +140,7 @@ router.get(
   isAuthenticated,
   catchAsyncErrors(async (req, res, next) => {
     try {
-      res.cookie("token", null, {
-        expires: new Date(Date.now()),
-        httpOnly: true,
-      });
+      res.clearCookie("token", clearCookieOptions());
       res.status(201).json({
         success: true,
         message: "Log Out Successful",
@@ -159,9 +157,14 @@ router.put(
   catchAsyncErrors(async (req, res, next) => {
     try {
       const { email, password, phoneNumber, name } = req.body;
-      const user = await User.findOne({ email }).select("+password");
+      // the logged-in user, not whoever owns the email in the form, so the
+      // email itself can be changed
+      const user = await User.findById(req.user._id).select("+password");
       if (!user) {
-        return next(new ErrorHandler("user not found", 500));
+        return next(new ErrorHandler("user not found", 404));
+      }
+      if (email && email !== user.email && (await User.exists({ email }))) {
+        return next(new ErrorHandler("This email is already in use", 400));
       }
       const isPasswordValid = await user.comparePassword(password);
       if (isPasswordValid) {
@@ -239,7 +242,9 @@ router.put(
     try {
       const user = await User.findById(req.user.id);
       const sameTypeAddress = user.addresses.find(
-        (address) => address.addressType === req.body.addressType
+        (address) =>
+          address.addressType === req.body.addressType &&
+          !sameId(address._id, req.body._id)
       );
       if (sameTypeAddress) {
         return next(
@@ -249,8 +254,8 @@ router.put(
           )
         );
       }
-      const existAddress = user.addresses.find(
-        (address) => address._id === req.body._id
+      const existAddress = user.addresses.find((address) =>
+        sameId(address._id, req.body._id)
       );
       if (existAddress) {
         Object.assign(existAddress, req.body);
@@ -292,6 +297,22 @@ router.delete(
       });
     } catch (error) {
       return next(new ErrorHandler(error.message, 500));
+    }
+  })
+);
+
+// public profile used by chat: name and avatar only
+router.get(
+  "/user-info/:id",
+  catchAsyncErrors(async (req, res, next) => {
+    try {
+      const user = await User.findById(req.params.id).select("name avatar");
+      if (!user) {
+        return next(new ErrorHandler("User not found", 404));
+      }
+      res.status(200).json({ success: true, user });
+    } catch (error) {
+      return next(new ErrorHandler(error.message, 400));
     }
   })
 );

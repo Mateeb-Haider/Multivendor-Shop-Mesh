@@ -51,6 +51,8 @@ import axios from "axios";
 import { server } from "../server.js";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import UserInboxPage from "./pages/UserInboxPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 const App = () => {
   const [stripeApiKey, setStripeApiKey] = useState("");
@@ -98,6 +100,14 @@ const App = () => {
           <Route path="/events" element={<EvetsPage />} />
 
           <Route path="/faq" element={<FAQPage />} />
+          <Route
+            path="/inbox"
+            element={
+              <ProtectedRoute>
+                <UserInboxPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/checkout"
             element={
@@ -251,6 +261,7 @@ const App = () => {
               </SellerProtectedRoute>
             }
           />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
 
         <ToastContainer

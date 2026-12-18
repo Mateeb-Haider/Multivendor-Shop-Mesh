@@ -4,11 +4,16 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 const server = http.createServer(app);
-const io = socketIO(server);
 require("dotenv").config({
   path: "./.env",
 });
-app.use(cors());
+// Allowed frontends: the production site plus CLIENT_URL (comma-separated)
+const origins = [
+  "https://shop-mesh.vercel.app",
+  ...(process.env.CLIENT_URL || "http://localhost:5173").split(",").map((o) => o.trim()),
+].filter(Boolean);
+const io = socketIO(server, { cors: { origin: origins, credentials: true } });
+app.use(cors({ origin: origins }));
 app.use(express.json());
 app.get("/", (req, res, next) => {
   res.send("Helo world");
@@ -98,5 +103,5 @@ io.on("connection", (socket) => {
 });
 
 server.listen(process.env.PORT || 4000, () => {
-  console.log(`server is running on port ${process.env.PORT}`);
+  console.log(`socket server is running on port ${process.env.PORT || 4000}`);
 });

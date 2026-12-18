@@ -97,23 +97,16 @@ const ProductDetails = ({ data }) => {
     : 0;
 
   const handleMessageSubmit = async () => {
-    console.log(isAuthenticated);
     if (isAuthenticated) {
-      const groupTitle = data._id + user._id;
-      const userId = user._id;
       const sellerId = data.shop._id;
       axios
         .post(
           `${server}/conversation/create-new-conversation`,
-          {
-            groupTitle,
-            userId,
-            sellerId,
-          },
+          { sellerId },
           { withCredentials: true }
         )
         .then((res) => {
-          navigate(`/conversation/${res.data.conversation._id}`);
+          navigate(`/inbox?${res.data.conversation._id}`);
         })
         .catch((error) => {
           toast.error(error.response.data.message);

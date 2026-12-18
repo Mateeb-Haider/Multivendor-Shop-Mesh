@@ -1,14 +1,9 @@
+const { loginCookieOptions } = require("./cookieOptions.js");
 // create token and saving that in cookies
 const sendShopToken = (user, statusCode, res) => {
   const token = user.getJwtToken();
 
-  //Options for cookies
-  const options = {
-    expires: new Date(Date.now() + 90 * 24 * 60 * 60 * 100),
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "PRODUCTION",
-    sameSite: process.env.NODE_ENV === "PRODUCTION" ? "none" : "lax",
-  };
+  const options = loginCookieOptions();
   res.status(statusCode).cookie("seller_token", token, options).json({
     success: true,
     user,

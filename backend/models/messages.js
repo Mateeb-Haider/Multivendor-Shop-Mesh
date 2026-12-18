@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const conversation = require("./conversation");
 
 const messagesSchema = new mongoose.Schema(
   {
@@ -14,7 +13,8 @@ const messagesSchema = new mongoose.Schema(
     },
     images: [
       {
-        type: String,
+        public_id: String,
+        url: String,
       },
     ],
   },

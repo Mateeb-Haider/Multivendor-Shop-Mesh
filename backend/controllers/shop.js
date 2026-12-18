@@ -15,6 +15,7 @@ const ErrorHandler = require("../utils/ErrorHandler.js");
 const Shop = require("../models/shop.js");
 const catchAsyncErrors = require("../middlware/catchAsyncErrors.js");
 const sendShopToken = require("../utils/shopToken.js");
+const { clearCookieOptions } = require("../utils/cookieOptions.js");
 const { uploadBuffer, deleteByPublicId } = require("../utils/cloudinary.js");
 
 //for register a new shop
@@ -152,10 +153,7 @@ router.get(
   "/logout",
   catchAsyncErrors(async (req, res, next) => {
     try {
-      res.cookie("seller_token", null, {
-        expires: new Date(Date.now()),
-        httpOnly: true,
-      });
+      res.clearCookie("seller_token", clearCookieOptions());
       res.status(201).json({
         success: true,
         message: "Log Out Successful",
