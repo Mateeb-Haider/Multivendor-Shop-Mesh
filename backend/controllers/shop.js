@@ -2,7 +2,11 @@ const express = require("express");
 const path = require("path");
 const router = express.Router();
 const fs = require("fs");
-const jwt = require("jsonwebtoken");
+const {
+  createActivationToken,
+  readActivationToken,
+  frontendUrl,
+} = require("../utils/activationToken.js");
 const sendMail = require("../utils/sendMail.js");
 const sendToken = require("../utils/jwtToken.js");
 const { isAuthenticated, isSeller } = require("../middlware/auth.js");
@@ -46,7 +50,7 @@ router.post("/create-shop", upload.single("file"), async (req, res, next) => {
     };
     //send activation token
     const activationToken = createActivationToken(seller);
-    const activationUrl = `https://shop-mesh.vercel.app/seller/activation/${activationToken}`;
+    const activationUrl = `${frontendUrl()}/seller/activation/${activationToken}`;
     try {
       await sendMail({
         email: seller.email,
@@ -65,12 +69,6 @@ router.post("/create-shop", upload.single("file"), async (req, res, next) => {
   }
 });
 
-//create activation token function
-const createActivationToken = (seller) => {
-  return jwt.sign(seller, process.env.ACTIVATION_SECRET, {
-    expiresIn: "5m",
-  });
-};
 
 //activate shop
 router.post(
@@ -78,10 +76,7 @@ router.post(
   catchAsyncErrors(async (req, res, next) => {
     try {
       const { activation_token } = req.body;
-      const newSeller = jwt.verify(
-        activation_token,
-        process.env.ACTIVATION_SECRET
-      );
+      const newSeller = readActivationToken(activation_token);
       if (!newSeller) {
         return next(new ErrorHandler("Invalid Token", 400));
       }

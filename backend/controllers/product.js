@@ -5,18 +5,20 @@ const catchAsyncErrors = require("../middlware/catchAsyncErrors.js");
 const ErrorHandler = require("../utils/ErrorHandler.js");
 const Shop = require("../models/shop.js");
 const { upload } = require("../multer.js");
-const { isSeller, isAuthenticated } = require("../middlware/auth.js");
+const { isSeller, isAuthenticated, sameId } = require("../middlware/auth.js");
 const fs = require("fs");
 const { uploadBuffer, deleteByPublicId } = require("../utils/cloudinary.js");
 const Order = require("../models/order.js");
 // Create Product
 router.post(
   "/create-product",
+  isSeller,
   upload.array("images"),
   catchAsyncErrors(async (req, res, next) => {
     try {
-      const shopId = req.body.shopId;
-      const shop = await Shop.findById(shopId);
+      // always the logged-in seller's shop, whatever shopId the form sent
+      const shopId = String(req.seller._id);
+      const shop = req.seller;
       if (!shop) {
         return next(new ErrorHandler("Invaid shop id", 400));
       } else {
@@ -35,6 +37,7 @@ router.post(
 
         const productData = req.body;
         productData.images = uploadedImages;
+        productData.shopId = shopId;
         productData.shop = shop;
         const product = await Product.create(productData);
         res.status(201).json({
@@ -135,8 +138,12 @@ router.put(
   isAuthenticated,
   catchAsyncErrors(async (req, res, next) => {
     try {
-      const { user, rating, comment, productId, orderId } = req.body;
+      const { rating, comment, productId, orderId } = req.body;
+      const user = req.user;
       const product = await Product.findById(productId);
+      if (!product) {
+        return next(new ErrorHandler("Product not found", 404));
+      }
       const review = {
         user,
         rating,
@@ -144,12 +151,12 @@ router.put(
         productId,
         orderId,
       };
-      const isReviewed = product.reviews.find(
-        (rev) => rev.user._id === req.user._id
+      const isReviewed = product.reviews.find((rev) =>
+        sameId(rev.user && rev.user._id, req.user._id)
       );
       if (isReviewed) {
         product.reviews.forEach((rev) => {
-          if (rev.user._id === req.user._id) {
+          if (sameId(rev.user && rev.user._id, req.user._id)) {
             (rev.rating = rating), (rev.comment = comment), (rev.user = user);
           }
         });

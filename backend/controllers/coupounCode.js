@@ -5,7 +5,7 @@ const catchAsyncErrors = require("../middlware/catchAsyncErrors.js");
 const ErrorHandler = require("../utils/ErrorHandler.js");
 const Shop = require("../models/shop.js");
 const { upload } = require("../multer.js");
-const { isSeller } = require("../middlware/auth.js");
+const { isSeller, sameId } = require("../middlware/auth.js");
 const Event = require("../models/event.js");
 const CoupounCode = require("../models/coupounCode.js");
 
@@ -21,7 +21,11 @@ router.post(
       if (isCoupounCodeExist.length !== 0) {
         return next(new ErrorHandler("Coupoun code is already exist", 400));
       }
-      const coupounCode = await CoupounCode.create(req.body);
+      // the coupon always belongs to the logged-in seller's shop
+      const coupounCode = await CoupounCode.create({
+        ...req.body,
+        shop: req.seller,
+      });
       res.status(201).json({
         success: true,
         coupounCode,
@@ -37,8 +41,11 @@ router.get(
   isSeller,
   catchAsyncErrors(async (req, res, next) => {
     try {
+      if (!sameId(req.params.id, req.seller._id)) {
+        return next(new ErrorHandler("Not authorized to view these coupons", 403));
+      }
       const couponCodes = await CoupounCode.find({
-        "shop._id": req.params.id,
+        "shop._id": req.seller._id,
       });
       res.status(201).json({
         success: true,
@@ -55,10 +62,14 @@ router.delete(
   catchAsyncErrors(async (req, res, next) => {
     try {
       const couponId = req.params.id;
-      const couponCode = await CoupounCode.findByIdAndDelete(couponId);
-      if (!couponCode) {
+      const existing = await CoupounCode.findById(couponId);
+      if (!existing) {
         return next(new ErrorHandler("Coupen Code not found", 400));
       }
+      if (!sameId(existing.shop && existing.shop._id, req.seller._id)) {
+        return next(new ErrorHandler("Not authorized to delete this coupon", 403));
+      }
+      await existing.deleteOne();
       res.status(201).json({
         success: true,
         message: "coupen deleted successfully",

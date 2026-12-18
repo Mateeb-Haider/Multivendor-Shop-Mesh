@@ -3,13 +3,17 @@ const path = require("path");
 const { upload } = require("../multer.js");
 const { uploadBuffer, deleteByPublicId } = require("../utils/cloudinary.js");
 const User = require("../models/user.js");
-const jwt = require("jsonwebtoken");
 const ErrorHandler = require("../utils/ErrorHandler.js");
 const fs = require("fs");
 const sendMail = require("../utils/sendMail.js");
 const catchAsyncErrors = require("../middlware/catchAsyncErrors.js");
 const sendToken = require("../utils/jwtToken.js");
 const { isAuthenticated } = require("../middlware/auth.js");
+const {
+  createActivationToken,
+  readActivationToken,
+  frontendUrl,
+} = require("../utils/activationToken.js");
 
 const router = express.Router();
 router.post("/create-user", upload.single("file"), async (req, res, next) => {
@@ -41,7 +45,7 @@ router.post("/create-user", upload.single("file"), async (req, res, next) => {
       avatar: avatar,
     };
     const activationToken = createActivationToken(user);
-    const activationUrl = `https://shop-mesh.vercel.app/activation/${activationToken}`;
+    const activationUrl = `${frontendUrl()}/activation/${activationToken}`;
     try {
       await sendMail({
         email: user.email,
@@ -59,12 +63,6 @@ router.post("/create-user", upload.single("file"), async (req, res, next) => {
     return next(new ErrorHandler(error.message, 400));
   }
 });
-//create activation token
-const createActivationToken = (user) => {
-  return jwt.sign(user, process.env.ACTIVATION_SECRET, {
-    expiresIn: "5m",
-  });
-};
 
 //activate user
 router.post(
@@ -72,10 +70,7 @@ router.post(
   catchAsyncErrors(async (req, res, next) => {
     try {
       const { activation_token } = req.body;
-      const newUser = jwt.verify(
-        activation_token,
-        process.env.ACTIVATION_SECRET
-      );
+      const newUser = readActivationToken(activation_token);
       if (!newUser) {
         return next(new ErrorHandler("Invalid Token", 400));
       }

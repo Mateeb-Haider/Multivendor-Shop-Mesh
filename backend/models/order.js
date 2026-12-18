@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const orderSchema = new mongoose.Schema({
   cart: {
     type: Array,
-    requird: true,
+    required: true,
   },
   shippingAddress: {
     type: Object,
@@ -11,7 +11,7 @@ const orderSchema = new mongoose.Schema({
   },
   user: {
     type: Object,
-    requird: true,
+    required: true,
   },
   totalPrice: {
     type: Number,
@@ -20,6 +20,10 @@ const orderSchema = new mongoose.Schema({
   status: {
     type: String,
     default: "Processing",
+  },
+  // set when the seller marks the order Delivered
+  deliveredAt: {
+    type: Date,
   },
   paymentInfo: {
     id: {
@@ -33,16 +37,18 @@ const orderSchema = new mongoose.Schema({
     },
     paidAt: {
       type: Date,
-      default: Date.now(),
+      default: Date.now,
     },
     deliveredAt: {
       type: Date,
     },
     createdAt: {
       type: Date,
-      default: Date.now(),
+      default: Date.now,
     },
   },
-});
+},
+// top-level createdAt/updatedAt so orders can be sorted by date
+{ timestamps: true });
 
 module.exports = mongoose.model("Order", orderSchema);

@@ -40,6 +40,8 @@ const Checkout = () => {
         subTotalPrice,
         shipping,
         discountPrice,
+        // the server recomputes prices; it only needs the coupon's name
+        couponCode: couponCodeData?.name,
         shippingAddress,
         user,
       };

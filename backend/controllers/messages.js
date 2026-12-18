@@ -2,7 +2,7 @@ const catchAsyncErrors = require("../middlware/catchAsyncErrors.js");
 const Messages = require("../models/messages.js");
 const express = require("express");
 const ErrorHandler = require("../utils/ErrorHandler.js");
-const { isAuthenticated } = require("../middlware/auth.js");
+const { isUserOrSeller } = require("../middlware/auth.js");
 const { upload } = require("../multer.js");
 const router = express.Router();
 const { uploadBuffer } = require("../utils/cloudinary.js");
@@ -10,9 +10,14 @@ const { uploadBuffer } = require("../utils/cloudinary.js");
 // Create new message
 router.post(
   "/create-new-message",
+  isUserOrSeller,
   upload.array("images"),
   catchAsyncErrors(async (req, res, next) => {
     try {
+      // you can only send messages as yourself
+      if (!req.actorIds.includes(String(req.body.sender))) {
+        return next(new ErrorHandler("Not authorized to send as this sender", 403));
+      }
       const messageData = req.body;
       if (req.files && req.files.length) {
         const files = req.files;

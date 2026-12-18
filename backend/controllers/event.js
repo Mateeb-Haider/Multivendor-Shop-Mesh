@@ -12,11 +12,13 @@ const { uploadBuffer, deleteByPublicId } = require("../utils/cloudinary.js");
 // Create Event
 router.post(
   "/create-event",
+  isSeller,
   upload.array("images"),
   catchAsyncErrors(async (req, res, next) => {
     try {
-      const shopId = req.body.shopId;
-      const shop = await Shop.findById(shopId);
+      // always the logged-in seller's shop, whatever shopId the form sent
+      const shopId = String(req.seller._id);
+      const shop = req.seller;
       if (!shop) {
         return next(new ErrorHandler("Invaid shop id", 400));
       } else {
@@ -31,6 +33,7 @@ router.post(
         }
         const eventData = req.body;
         eventData.images = uploadedImages;
+        eventData.shopId = shopId;
         eventData.shop = shop;
         const event = await Event.create(eventData);
         res.status(201).json({

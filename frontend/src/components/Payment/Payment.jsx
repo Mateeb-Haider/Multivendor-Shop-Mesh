@@ -57,6 +57,7 @@ const Payment = () => {
     shippingAddress: orderData?.shippingAddress,
     user: user && user,
     totalPrice: orderData?.totalPrice,
+    couponCode: orderData?.couponCode,
   };
 
   const onApprove = async (data, actions) => {
@@ -90,11 +91,16 @@ const Payment = () => {
         localStorage.setItem("cartItems", JSON.stringify([]));
         localStorage.setItem("latestOrder", JSON.stringify([]));
         window.location.reload();
+      })
+      .catch((error) => {
+        toast.error(error.response?.data?.message || error.message);
       });
   };
 
+  // the server works out the amount from the cart and coupon
   const paymentData = {
-    amount: Math.round(orderData?.totalPrice * 100),
+    cart: orderData?.cart,
+    couponCode: orderData?.couponCode,
   };
 
   const paymentHandler = async (e) => {
@@ -141,7 +147,7 @@ const Payment = () => {
         }
       }
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error.response?.data?.message || error.message);
     }
   };
 
@@ -168,6 +174,9 @@ const Payment = () => {
         localStorage.setItem("cartItems", JSON.stringify([]));
         localStorage.setItem("latestOrder", JSON.stringify([]));
         window.location.reload();
+      })
+      .catch((error) => {
+        toast.error(error.response?.data?.message || error.message);
       });
   };
   return (
