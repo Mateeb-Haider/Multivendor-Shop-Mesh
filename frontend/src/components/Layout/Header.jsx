@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import styles from "../../styles/styles";
 import { Link } from "react-router-dom";
 
-import logo1 from "../../assets/logo.png";
+import Logo from "./Logo.jsx";
 import { CgProfile } from "react-icons/cg";
 import Cart from "../../components/cart/Cart.jsx";
 import Wishlist from "../../components/wishlist/Wishlist.jsx";
@@ -57,7 +57,7 @@ const Header = ({ activeHeading }) => {
         {/* Left: logo */}
         <div className="flex items-center flex-shrink-0">
           <Link to="/">
-            <img src={logo1} alt="logo" className="h-10 w-auto" />
+            <Logo className="h-10 800px:h-12 1100px:h-14 w-auto" />
           </Link>
         </div>
 
@@ -174,12 +174,7 @@ const Header = ({ activeHeading }) => {
           </div>
           <div className=" ">
             <Link to="/">
-              <img
-                src={logo1}
-                alt="logo"
-                className="ml-6 h-[60px]
-            "
-              />
+              <Logo className="h-10 w-auto" />
             </Link>
           </div>
           {/* cart popup */}
