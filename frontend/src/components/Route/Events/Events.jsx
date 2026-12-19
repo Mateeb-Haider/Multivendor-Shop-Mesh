@@ -20,7 +20,13 @@ const Events = () => {
           <h1>Popular Events</h1>
         </div>
         <div className=" w-full grid">
-          <EventCard data={allEvents && allEvents[0]} />
+          <EventCard
+            data={
+              allEvents &&
+              (allEvents.find((e) => new Date(e.finish_date) > Date.now()) ||
+                allEvents[0])
+            }
+          />
         </div>
       </div>
     </div>

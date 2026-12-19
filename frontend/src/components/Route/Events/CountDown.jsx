@@ -1,48 +1,51 @@
 import React, { useEffect, useState } from "react";
 
+const calculateTimeLeft = (finishDate) => {
+  const difference = +new Date(finishDate) - +new Date();
+  if (!(difference > 0)) return null;
+  return {
+    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+    mins: Math.floor((difference / (1000 * 60)) % 60),
+    secs: Math.floor((difference / 1000) % 60),
+  };
+};
+
 const CountDown = ({ data }) => {
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+  const [timeLeft, setTimeLeft] = useState(() =>
+    calculateTimeLeft(data?.finish_date),
+  );
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setTimeLeft(calculateTimeLeft());
-    }, 1000);
-    return () => clearTimeout(timer);
-  });
-  function calculateTimeLeft() {
-    const difference = +new Date(data?.finish_date) - +new Date();
-    let timeLeft = {};
-    if (difference > 0) {
-      timeLeft = {
-        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-        minutes: Math.floor((difference / (1000 * 60)) % 60),
-        seconds: Math.floor((difference / 1000) % 60),
-      };
-    }
-    return timeLeft;
-  }
-  const timerComponents = Object.keys(timeLeft).map((interval) => {
-    if (!timeLeft[interval]) {
-      return null;
-    }
-    return (
-      <div key={interval} className="  items-center mx-2 ">
-        <span className="800px:text-[25px] font-bold text-blue-600 rounded-lg 800px:px-2 ">
-          {timeLeft[interval].toString().padStart(2, "0")}
-        </span>
-        <span className=" 800px:text-[25px] text-gray-600 capitalize">
-          {interval}
-        </span>
-      </div>
+    const timer = setInterval(
+      () => setTimeLeft(calculateTimeLeft(data?.finish_date)),
+      1000,
     );
-  });
+    return () => clearInterval(timer);
+  }, [data?.finish_date]);
+
+  if (!timeLeft) {
+    return <span className="text-[#d55b45] font-[600]">Event ended</span>;
+  }
+
   return (
-    <div className=" flex flex-row ">
-      {timerComponents.length ? (
-        timerComponents
-      ) : (
-        <span className="text-[red] text-[25px]"> Time's Up</span>
-      )}
+    <div>
+      <p className="text-[13px] text-gray-500 mb-1.5">Offer ends in</p>
+      <div className="flex gap-2">
+        {Object.entries(timeLeft).map(([label, value]) => (
+          <div
+            key={label}
+            className="min-w-[56px] rounded-md bg-green-50 border border-green-100 px-2 py-1.5 text-center"
+          >
+            <div className="text-[18px] 800px:text-[20px] font-bold text-green-600 leading-none">
+              {String(value).padStart(2, "0")}
+            </div>
+            <div className="text-[11px] text-gray-500 uppercase mt-1">
+              {label}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
