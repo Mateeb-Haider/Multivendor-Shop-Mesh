@@ -54,28 +54,28 @@ const Header = ({ activeHeading }) => {
       {/* full-width bar; contents use the same centered width as the page */}
       <div className="w-full bg-white shadow sticky top-0 left-0 z-20">
         <div
-          className={`${styles.section} py-2 flex items-center justify-between`}
+          className={`${styles.section} py-2 flex flex-wrap items-center justify-between`}
         >
           {/* Left: logo */}
           <div className="flex items-center flex-shrink-0">
             <Link to="/">
-              <Logo className="h-10 800px:h-12 1100px:h-14 w-auto" />
+              <Logo className="h-10 1100px:h-14 w-auto" />
             </Link>
           </div>
 
-          {/* Center: search (collapses on small screens) */}
-          <div className="flex-1 mx-6 hidden 800px:flex justify-center">
-            <div className="w-[60%] max-w-2xl relative">
+          {/* Search: own full-width row on mid screens, inline from 1100px */}
+          <div className="hidden 800px:flex order-last w-full mt-2 1100px:order-none 1100px:w-auto 1100px:flex-1 1100px:min-w-[180px] 1100px:mt-0 1100px:mx-6 justify-center">
+            <div className="w-full 1100px:max-w-xl relative">
               <input
                 type="text"
                 placeholder="Search Product..."
                 value={searchTerm}
                 onChange={handleSearchChange}
-                className="h-10 w-full px-3 border border-gray-200 rounded-md shadow-sm"
+                className="h-10 w-full pl-3 pr-10 border border-gray-200 rounded-md shadow-sm"
               />
               <AiOutlineSearch
                 size={20}
-                className="absolute right-3 top-2.5 text-green-600 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-green-600 cursor-pointer"
               />
               {searchData && searchData.length !== 0 ? (
                 <div className=" absolute left-0 right-0 mt-2 bg-white shadow p-2 z-30 rounded">
@@ -97,7 +97,7 @@ const Header = ({ activeHeading }) => {
           </div>
 
           {/* Right: nav (desktop) + icons */}
-          <div className="flex items-center gap-4 flex-shrink-0">
+          <div className="flex items-center gap-3 1300px:gap-4 flex-shrink-0">
             <div className="hidden 800px:flex">
               <Navbar active={activeHeading} />
             </div>

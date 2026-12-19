@@ -15,7 +15,7 @@ const Navbar = ({ active }) => {
                 active === index + 1
                   ? "800px:text-green-500 text-green-600 "
                   : "text-black "
-              } font-[500] px-6 cursor-pointer m-auto pb-4`}
+              } font-[500] px-6 800px:px-2 1000px:px-3 1300px:px-6 cursor-pointer m-auto pb-4`}
             >
               {i.title}
             </Link>
